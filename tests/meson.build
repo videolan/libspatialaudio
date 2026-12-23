@@ -19,3 +19,8 @@ e = executable('TestRenderer', 'TestRenderer.cpp',
                dependencies: [libspatialaudio_dep],
                build_by_default: false)
 test('TestRenderer', e)
+
+e = executable('TestAmbisonicRotator', 'TestAmbisonicRotator.cpp',
+               dependencies: [libspatialaudio_dep],
+               build_by_default: false)
+test('TestAmbisonicRotator', e)
