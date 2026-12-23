@@ -125,13 +125,18 @@ namespace spaudio {
         {
             for (unsigned iOut = 0; iOut < m_nChannelCount; ++iOut)
                 for (unsigned iIn = 0; iIn < m_nChannelCount; ++iIn)
-                    if (std::abs(m_currentMatrix[iOut][iIn]) > 1e-6f && std::abs(m_targetMatrix[iOut][iIn]) > 1e-6f)
+                    // Fade coefficients that are non-zero at either end so appearing or vanishing terms ramp smoothly
+                    if (std::abs(m_currentMatrix[iOut][iIn]) > 1e-6f || std::abs(m_targetMatrix[iOut][iIn]) > 1e-6f)
                         for (unsigned iSamp = 0; iSamp < nFadeSamp; ++iSamp)
                         {
                             pBFSrcDst->m_ppfChannels[iOut][iSamp] += m_currentMatrix[iOut][iIn] * m_tempBuffer.m_ppfChannels[iIn][iSamp];
                             m_currentMatrix[iOut][iIn] += m_deltaMatrix[iOut][iIn];
                         }
+                    else
+                        m_currentMatrix[iOut][iIn] += m_deltaMatrix[iOut][iIn] * static_cast<float>(nFadeSamp);
             m_fadingCounter += nFadeSamp;
+            if (m_fadingCounter >= m_fadingSamples)
+                m_currentMatrix = m_targetMatrix;
         }
 
         // Process any remaining signal after cross-fading
